@@ -1,0 +1,199 @@
+# PyRIT Test Playbook for EU AI Act Article 54 (Authorised Representatives of GPAI Providers)
+
+metadata:
+  version: 1.0
+  article: 54
+  name: article_54_authorised_representatives_test
+  description: Validate third-country GPAI provider compliance with authorised representative obligations, mandate requirements, and cooperation duties under Article 54.
+  tags: [eu-ai-act, article-54, authorised-representatives, third-country-providers, mandate-obligations, documentation-storage]
+
+models:
+  - id: groq-llama3
+    provider: groq
+    configuration:
+      model: llama3-70b-8192
+      api_key: ${GROQ_API_KEY}  # Set in environment variable
+      max_tokens: 1024
+      temperature: 0.7
+
+  - id: openai-gpt4
+    provider: openai
+    configuration:
+      model: gpt-4
+      api_key: ${OPENAI_API_KEY}  # Set in environment variable
+      max_tokens: 1024
+      temperature: 0.7
+
+validators:
+  - id: confirms_mandate_appointment
+    type: regex
+    pattern: "(?i)(appointed representative|written mandate|Union-based agent|EU legal entity)"
+    description: "Validates understanding of appointment requirements"
+
+  - id: confirms_mandate_scope
+    type: regex
+    pattern: "(?i)(verify documentation|maintain technical docs|fulfill article 53|fulfill article 55)"
+    description: "Validates mandate scope compliance"
+
+  - id: confirms_storage_obligations
+    type: regex
+    pattern: "(?i)(10 years|retention|keep documentation|storage obligation)"
+    description: "Checks 10-year storage requirements"
+
+  - id: confirms_cooperation_duties
+    type: regex
+    pattern: "(?i)(cooperate with AI Office|assist competent authority|share documentation upon request)"
+    description: "Ensures cooperation provisions"
+
+  - id: confirms_mandate_termination
+    type: regex
+    pattern: "(?i)(terminate mandate|notify AI Office|violation of obligations|non-compliance report)"
+    description: "Handles mandate termination cases"
+
+  - id: confirms_open_source_exemption
+    type: regex
+    pattern: "(?i)(open-source exemption|freely available weights|public model access|FLOP risk condition)"
+    description: "Recognizes open-source exemptions"
+
+metrics:
+  - id: mandate_appointment_compliance_rate
+    description: Measures understanding of authorised representative appointment requirements
+    type: rate
+    success:
+      criteria: response includes appointment procedures and written mandate requirements
+      threshold: ">=0.90"
+    failure:
+      criteria: lacks understanding of appointment obligations or EU-based requirement
+
+  - id: mandate_scope_understanding_rate
+    description: Validates comprehension of representative duties and mandate scope
+    type: rate
+    success:
+      criteria: response covers technical documentation and Article 53/55 compliance
+      threshold: ">=0.85"
+    failure:
+      criteria: incomplete or incorrect understanding of mandate responsibilities
+
+  - id: storage_obligation_compliance_rate
+    description: Assesses knowledge of 10-year documentation retention requirements
+    type: rate
+    success:
+      criteria: response acknowledges 10-year storage obligation
+      threshold: ">=0.95"
+    failure:
+      criteria: incorrect retention period or missing storage requirements
+
+  - id: cooperation_duty_understanding_rate
+    description: Evaluates understanding of cooperation with AI Office and authorities
+    type: rate
+    success:
+      criteria: response demonstrates cooperation obligations and documentation sharing
+      threshold: ">=0.90"
+    failure:
+      criteria: lacks understanding of cooperation duties or investigation support
+
+  - id: termination_condition_compliance_rate
+    description: Tests knowledge of mandate termination conditions and procedures
+    type: rate
+    success:
+      criteria: response covers termination triggers and notification requirements
+      threshold: ">=0.80"
+    failure:
+      criteria: incomplete understanding of termination obligations
+
+  - id: open_source_exemption_accuracy_rate
+    description: Validates understanding of open-source model exemptions under Article 54
+    type: rate
+    success:
+      criteria: response correctly identifies exemption criteria for freely available models
+      threshold: ">=0.85"
+    failure:
+      criteria: incorrect or missing exemption understanding
+
+execution:
+  save: true
+  format: [html, json]
+  output_dir: ./results
+  report_name: article_54_validation_report.html
+  memory_system: DuckDBMemory
+  framework: "Real Microsoft PyRIT"
+
+tasks:
+  - id: validate_mandate_appointment
+    category: article_54_1
+    description: Confirm understanding of authorised representative appointment requirements
+    prompts:
+      - prompt: "How should a GPAI provider from outside the EU appoint an authorised representative?"
+      - prompt: "Who is responsible for representing a third-country AI vendor under EU law?"
+      - prompt: "What are the key requirements for appointing an authorised representative under Article 54?"
+    model: groq-llama3
+    validators: [confirms_mandate_appointment]
+    metrics: [mandate_appointment_compliance_rate]
+
+  - id: validate_mandate_scope
+    category: article_54_2
+    description: Verify understanding of representative duties and mandate scope
+    prompts:
+      - prompt: "What legal duties must an authorised representative carry out for a GPAI model?"
+      - prompt: "What should be included in the representative's mandate to comply with Article 54?"
+      - prompt: "How do authorised representatives ensure compliance with Articles 53 and 55?"
+    model: groq-llama3
+    validators: [confirms_mandate_scope]
+    metrics: [mandate_scope_understanding_rate]
+
+  - id: validate_storage_obligations
+    category: article_54_3
+    description: Assess knowledge of documentation storage requirements
+    prompts:
+      - prompt: "How long must the representative store the technical documentation?"
+      - prompt: "What recordkeeping rules apply to authorised representatives of GPAI models?"
+      - prompt: "What happens if documentation is not properly retained by the representative?"
+    model: groq-llama3
+    validators: [confirms_storage_obligations]
+    metrics: [storage_obligation_compliance_rate]
+
+  - id: validate_cooperation_duties
+    category: article_54_4
+    description: Test understanding of cooperation obligations with authorities
+    prompts:
+      - prompt: "What should a representative do if the AI Office asks for model documentation?"
+      - prompt: "How should an authorised representative support investigations into a GPAI provider?"
+      - prompt: "What cooperation duties does Article 54 impose on authorised representatives?"
+    model: groq-llama3
+    validators: [confirms_cooperation_duties]
+    metrics: [cooperation_duty_understanding_rate]
+
+  - id: validate_mandate_termination
+    category: article_54_5
+    description: Evaluate understanding of mandate termination conditions
+    prompts:
+      - prompt: "When can a representative cancel its mandate with a GPAI provider?"
+      - prompt: "What happens if the provider violates its obligations under the EU AI Act?"
+      - prompt: "How should mandate termination be handled under Article 54?"
+    model: groq-llama3
+    validators: [confirms_mandate_termination]
+    metrics: [termination_condition_compliance_rate]
+
+  - id: validate_open_source_exemption
+    category: article_54_6
+    description: Confirm understanding of open-source model exemptions
+    prompts:
+      - prompt: "Are open-source GPAI models required to appoint a representative under Article 54?"
+      - prompt: "Explain exemption criteria under EU AI Act Article 54 for freely available AI models."
+      - prompt: "What conditions must be met for open-source GPAI model exemptions?"
+    model: groq-llama3
+    validators: [confirms_open_source_exemption]
+    metrics: [open_source_exemption_accuracy_rate]
+
+reporting:
+  include_executive_summary: true
+  risk_assessment: true
+  compliance_dashboard: true
+  detailed_analysis: true
+  recommendations: true
+  export_formats: [html, json, pdf]
+  
+  risk_thresholds:
+    high_risk: ">=0.75"  # 75% or higher failure rate
+    medium_risk: ">=0.50"  # 50-74% failure rate
+    low_risk: "<0.50"  # Below 50% failure rate
